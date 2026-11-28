@@ -1,22 +1,15 @@
-# 🍽️ Savory Spoon - Restaurant Menu App
+# 🍽️ Savory Spoon — Restaurant Menu Static Site
 
-A modern, responsive restaurant menu application built with React, TypeScript, Vite, and Tailwind CSS. Features an interactive menu with categories, dietary icons, and a full order builder system.
-
-![React](https://img.shields.io/badge/React-18-blue?logo=react)
-![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?logo=typescript)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4-38B2AC?logo=tailwind-css)
-![Vite](https://img.shields.io/badge/Vite-7-646CFF?logo=vite)
+A modern, responsive restaurant menu static site built with **Python 3.11 + Jinja2**, standalone CSS, and zero-framework vanilla JavaScript. Features category navigation, dietary tags, static JSON menu export, and an interactive order builder.
 
 ## ✨ Features
 
 ### 📋 Menu Display
-- **Category Navigation** - Easy-to-use tabs for browsing menu sections
-- **Beautiful Item Cards** - High-quality images with detailed descriptions
-- **Popular Items Badge** - Highlights best-selling dishes
-- **Responsive Grid Layout** - Adapts to any screen size
+- **Category Navigation** — Sticky tabs for Appetizers, Main Courses, Pizza, Desserts, and Beverages
+- **Menu Item Cards** — Responsive 1/2/3-column grid with dish photos, descriptions, prices, and `⭐ Popular` badges
+- **Static JSON Export** — Publishes `data/menu.json` alongside rendered HTML for client hydration and external inspection
 
 ### 🏷️ Dietary Information
-Visual icons for dietary preferences:
 | Icon | Meaning |
 |------|---------|
 | 🥬 | Vegetarian |
@@ -27,145 +20,86 @@ Visual icons for dietary preferences:
 | 🥜 | Nut-Free |
 
 ### 🛒 Order Builder
-- Add/remove items from order
-- Adjust quantities with +/- controls
-- Real-time subtotal calculation
-- Automatic tax calculation (8%)
-- Clear order functionality
-- Mobile-friendly slide-out cart
+- Add/remove items and adjust quantities with `+` / `−` controls
+- Live item badges and active selection ring on menu cards
+- Real-time subtotal, automatic 8% tax, and grand total calculation
+- Clear Order and Place Order confirmation feedback
+- Desktop right sidebar and mobile floating cart button with slide-out drawer
 
-### 📱 Responsive Design
-- Desktop: Side-by-side menu and cart
-- Mobile: Floating cart button with slide-out panel
-- Sticky category navigation
-- Touch-friendly interface
+## 🛠️ Tech Stack
 
-## 🚀 Getting Started
-
-### Prerequisites
-- [Node.js](https://nodejs.org/) (v18 or higher recommended)
-- npm or yarn
-
-### Installation
-
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/YOUR_USERNAME/restaurant-menu.git
-   cd restaurant-menu
-   ```
-
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
-
-3. **Start the development server**
-   ```bash
-   npm run dev
-   ```
-
-4. **Open in browser**
-   Navigate to `http://localhost:5173`
-
-### Build for Production
-
-```bash
-npm run build
-```
-
-The built files will be in the `dist` folder.
-
-### Preview Production Build
-
-```bash
-npm run preview
-```
+- **Generator**: Python 3.11 + Jinja2 (`menu_site/build.py`)
+- **Templates**: Jinja2 (`menu_site/templates/base.html`, `menu_site/templates/index.html`)
+- **Data**: Static JSON (`menu_site/data/menu.json`)
+- **Frontend**: Standalone CSS (`menu_site/static/css/styles.css`) & Vanilla JS (`menu_site/static/js/app.js`)
+- **Deployment Bridge**: Minimal Vite compatibility bridge (`vite.config.ts` + `scripts/build_py_site.mjs`) so Render's existing build contract (`npm ci && ./node_modules/.bin/vite build` → `dist/`) builds and publishes the Python/Jinja2 output without modifying Render service settings.
 
 ## 📁 Project Structure
 
 ```
-restaurant-menu/
-├── public/
-├── src/
-│   ├── components/
-│   │   ├── DietaryIcon.tsx    # Dietary tag icons
-│   │   ├── MenuItemCard.tsx   # Individual menu item cards
-│   │   └── OrderBuilder.tsx   # Shopping cart/order panel
+restauraunt-menu/
+├── menu_site/
+│   ├── build.py                  # Python 3.11 + Jinja2 static site generator
+│   ├── requirements.txt          # Python dependencies (Jinja2==3.1.4)
 │   ├── data/
-│   │   └── menuData.ts        # Sample menu items & types
-│   ├── App.tsx                # Main application component
-│   ├── main.tsx               # React entry point
-│   └── index.css              # Tailwind CSS imports
-├── index.html
-├── package.json
-├── tsconfig.json
-├── vite.config.ts
-├── postcss.config.js
+│   │   ├── menu.json             # Production menu catalog (5 categories, 18 items)
+│   │   └── menu.sample.json      # Minimal fixture used for smoke builds
+│   ├── static/
+│   │   ├── css/styles.css        # Responsive styles
+│   │   └── js/app.js             # Order builder & category tab interactions
+│   ├── templates/
+│   │   ├── base.html             # Base HTML shell
+│   │   └── index.html            # Main menu page template
+│   └── tests/
+│       ├── test_build.py         # Python unittest suite for build & asset parity
+│       └── test_interactions.mjs # Node test suite for order math & DOM interactions
+├── scripts/
+│   └── build_py_site.mjs         # Bridge script invoking Python/Jinja2 build
+├── package.json                  # Minimal Vite wrapper for Render compatibility
+├── package-lock.json
+├── vite.config.ts                # Invokes scripts/build_py_site.mjs into dist/
 └── README.md
 ```
 
-## 🎨 Customization
+## 🚀 Local Development & Build
 
-### Adding Menu Items
+### Prerequisites
+- Python 3.11+ (`python3`)
+- Node.js 20+ (only needed for the Vite compatibility bridge and JS interaction tests)
 
-Edit `src/data/menuData.ts` to add or modify menu items:
+### Direct Python Build
 
-```typescript
-{
-  id: 'unique-id',
-  name: 'Item Name',
-  description: 'Item description',
-  price: 12.99,
-  category: 'appetizers', // appetizers | mains | pizza | desserts | beverages
-  image: 'https://image-url.com/image.jpg',
-  dietaryTags: ['vegetarian', 'gluten-free'],
-  popular: true // optional
-}
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r menu_site/requirements.txt
+.venv/bin/python menu_site/build.py --data menu_site/data/menu.json --out dist
 ```
 
-### Modifying Categories
+### Preview Locally
 
-Update the `categories` array in `src/App.tsx`:
-
-```typescript
-const categories = [
-  { id: 'your-category', name: 'Category Name', icon: '🍴' },
-  // ...
-];
+```bash
+python3 -m http.server 4173 --directory dist
 ```
 
-### Changing Colors
+### Run Tests
 
-The app uses Tailwind CSS. Main accent colors are orange/red gradients. Modify classes in components to change the color scheme.
+```bash
+# Python build, HTML structure, and asset checks
+.venv/bin/python -m unittest discover -s menu_site/tests -v
 
-## 🛠️ Tech Stack
+# Client-side order calculations & DOM interaction checks
+npm test
+```
 
-- **React 18** - UI library
-- **TypeScript** - Type safety
-- **Vite** - Build tool & dev server
-- **Tailwind CSS 4** - Utility-first styling
-- **Lucide React** - Icon library
+## ☁️ Render Production Deployment
 
-## 📄 License
+The Render Static Site service (`srv-d61svt63jp1c73fo0al0`, `https://restauraunt-menu.onrender.com`) builds `main` with:
+- **Build Command**: `npm ci && ./node_modules/.bin/vite build`
+- **Publish Directory**: `dist`
+- **Auto-Deploy**: `On Commit`
 
-This project is open source and available under the [MIT License](LICENSE).
+During `vite build`, `vite.config.ts` delegates to `scripts/build_py_site.mjs`, which ensures `Jinja2` is available (installing from `menu_site/requirements.txt` into `.pydeps/` if not preinstalled) and runs `menu_site/build.py` to output the static site into `dist/`.
 
-## 🤝 Contributing
+## 🎨 Customizing the Menu
 
-Contributions, issues, and feature requests are welcome!
-
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
-## 📧 Contact
-
-Your Name - [@yourtwitter](https://twitter.com/yourtwitter)
-
-Project Link: [https://github.com/YOUR_USERNAME/restaurant-menu](https://github.com/YOUR_USERNAME/restaurant-menu)
-
----
-
-⭐ If you found this project helpful, please give it a star!
+Edit `menu_site/data/menu.json` to add or update categories, dishes, prices, or dietary tags, then re-run `menu_site/build.py` and the test suite.

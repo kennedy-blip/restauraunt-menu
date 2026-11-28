@@ -1,5 +1,6 @@
 .venv/
 .pydeps/
+node_modules/
 dist/
 menu_site/dist/
 __pycache__/
