@@ -1,0 +1,26 @@
+{
+  "restaurant": {
+    "name": "Savory Spoon",
+    "subtitle": "Fine Dining & Casual Eats",
+    "title": "Savory Spoon Restaurant",
+    "taxRate": 0.08
+  },
+  "categories": [
+    {
+      "id": "appetizers",
+      "name": "Appetizers",
+      "icon": "🥗",
+      "items": [
+        {
+          "id": "app-1",
+          "name": "Crispy Calamari",
+          "description": "Lightly battered calamari rings served with marinara sauce and lemon aioli",
+          "price": 14.99,
+          "image": "https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?w=400&h=300&fit=crop",
+          "dietary": ["gluten-free"],
+          "popular": true
+        }
+      ]
+    }
+  ]
+}
