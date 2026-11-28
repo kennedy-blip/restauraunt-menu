@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="app-shell">
+  <!-- Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-row">
+        <div class="brand-badge" aria-hidden="true">🍴</div>
+        <div>
+          <h1 class="brand-title">{{ restaurant.name }}</h1>
+          <p class="brand-subtitle">{{ restaurant.subtitle }}</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout-container">
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Welcome Section -->
+      <section class="welcome-card">
+        <h2 class="welcome-heading">Welcome to Our Menu</h2>
+        <p class="welcome-copy">
+          Explore our carefully crafted dishes made with the freshest ingredients.
+          Look for dietary icons to find options that suit your preferences.
+        </p>
+        <div class="dietary-legend" aria-label="Dietary legend">
+          {% for tag_key, tag in dietaryConfig.items() %}
+          <span class="dietary-pill dietary-pill--md dietary--{{ tag.theme }}">
+            <span aria-hidden="true">{{ tag.icon }}</span>
+            <span>{{ tag.label }}</span>
+          </span>
+          {% endfor %}
+        </div>
+      </section>
+
+      <!-- Sticky Category Navigation -->
+      <nav class="category-nav" aria-label="Menu categories">
+        <div class="category-nav-list" role="tablist">
+          {% for category in categories %}
+          <button
+            type="button"
+            role="tab"
+            class="category-btn{% if loop.first %} is-active{% endif %}"
+            data-category-btn="{{ category.id }}"
+            aria-selected="{{ 'true' if loop.first else 'false' }}"
+            aria-controls="panel-{{ category.id }}"
+          >
+            <span class="category-btn-icon" aria-hidden="true">{{ category.icon }}</span>
+            <span>{{ category.name }}</span>
+          </button>
+          {% endfor %}
+        </div>
+      </nav>
+
+      <!-- Category Panels -->
+      {% for category in categories %}
+      <section
+        id="panel-{{ category.id }}"
+        class="category-panel"
+        role="tabpanel"
+        data-category-panel="{{ category.id }}"
+        {% if not loop.first %}hidden{% endif %}
+      >
+        <div class="category-header">
+          <h2 class="category-title">
+            <span class="category-title-icon" aria-hidden="true">{{ category.icon }}</span>
+            <span>{{ category.name }}</span>
+          </h2>
+          <p class="category-count">
+            {{ category['items']|length }} item{% if category['items']|length != 1 %}s{% endif %} available
+          </p>
+        </div>
+
+        <div class="menu-grid">
+          {% for item in category['items'] %}
+          <article class="menu-card" data-item-id="{{ item.id }}">
+            <div class="menu-card-media">
+              <img
+                src="{{ item.image }}"
+                alt="{{ item.name }}"
+                class="menu-card-img"
+                loading="lazy"
+              />
+              {% if item.popular %}
+              <div class="popular-badge">⭐ Popular</div>
+              {% endif %}
+              <div class="qty-badge" data-item-qty-badge="{{ item.id }}" hidden>0</div>
+            </div>
+
+            <div class="menu-card-body">
+              {% if item.dietary %}
+              <div class="card-dietary-list">
+                {% for tag_key in item.dietary %}
+                {% set tag = dietaryConfig[tag_key] %}
+                <span
+                  class="dietary-pill dietary-pill--sm dietary--{{ tag.theme }}"
+                  title="{{ tag.label }}"
+                >
+                  <span aria-hidden="true">{{ tag.icon }}</span>
+                </span>
+                {% endfor %}
+              </div>
+              {% endif %}
+
+              <div class="menu-card-title-row">
+                <h3 class="menu-card-title">{{ item.name }}</h3>
+                <span class="menu-card-price">{{ item.price|currency }}</span>
+              </div>
+
+              <p class="menu-card-desc">{{ item.description }}</p>
+
+              <button
+                type="button"
+                class="add-order-btn"
+                data-add-item="{{ item.id }}"
+              >
+                Add to Order
+              </button>
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+      </section>
+      {% endfor %}
+    </main>
+
+    <!-- Order Builder Sidebar / Mobile Drawer -->
+    <aside
+      id="order-panel"
+      class="order-aside"
+      aria-label="Your Order"
+    >
+      <div class="order-header">
+        <div class="order-header-info">
+          <span class="order-header-icon" aria-hidden="true">🛒</span>
+          <div>
+            <h2 class="order-header-title">Your Order</h2>
+            <p class="order-header-count" id="order-item-count">0 items</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          id="order-close-btn"
+          class="order-close-btn"
+          aria-label="Close order panel"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="order-body" id="order-body">
+        <div class="order-empty" id="order-empty-state">
+          <span class="order-empty-icon" aria-hidden="true">🍽️</span>
+          <h3 class="order-empty-title">Your order is empty</h3>
+          <p class="order-empty-copy">Browse our menu and add delicious items!</p>
+        </div>
+        <div class="order-confirmation" id="order-confirmation" hidden role="status" aria-live="polite"></div>
+        <div class="order-items-list" id="order-items-list" hidden></div>
+      </div>
+
+      <div class="order-footer" id="order-footer" hidden>
+        <div class="order-totals">
+          <div class="order-total-row">
+            <span>Subtotal</span>
+            <span id="order-subtotal">$0.00</span>
+          </div>
+          <div class="order-total-row">
+            <span>Tax (8%)</span>
+            <span id="order-tax">$0.00</span>
+          </div>
+          <div class="order-total-row order-total-row--grand">
+            <span>Total</span>
+            <span id="order-total">$0.00</span>
+          </div>
+        </div>
+        <button type="button" id="place-order-btn" class="place-order-btn">
+          Place Order
+        </button>
+        <button type="button" id="clear-order-btn" class="clear-order-btn">
+          Clear Order
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Mobile Backdrop & Floating Cart Button -->
+  <div id="mobile-order-backdrop" class="mobile-backdrop" hidden></div>
+  <button
+    type="button"
+    id="mobile-cart-toggle"
+    class="mobile-cart-fab"
+    aria-label="Open order summary"
+    aria-expanded="false"
+    aria-controls="order-panel"
+  >
+    <span class="mobile-cart-icon" aria-hidden="true">🛒</span>
+    <span id="mobile-cart-badge" class="mobile-cart-badge" hidden>0</span>
+  </button>
+</div>
+
+<script id="menu-data" type="application/json">{{ inline_menu_json|safe }}</script>
+{% endblock %}
